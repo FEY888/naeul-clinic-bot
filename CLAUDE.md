@@ -39,14 +39,16 @@
 - 테스트에서 LLM·임베딩 등 외부 유료 API를 부르지 않는다. mock을 쓴다.
 - 테스트 이름은 무엇을 보장하는지 문장으로 짓는다. 예: `test_diagnosis_question_is_refused`
 
-## 명령 (예정)
-아직 프로젝트 준비 전이라 아래 파일과 명령은 없다. 프로젝트 준비 단계에서 사용자가 직접 만든다.
+## 명령
+파이썬 도구는 항상 `uv run`을 붙여 `.venv` 안에서 실행한다.
 ```bash
-cp .env.example .env      # 처음 한 번
+cp .env.example .env      # 처음 한 번, 값 채우기
 uv sync                   # 패키지 설치
-docker compose up -d      # PostgreSQL (pgvector 포함)
-uv run fastapi dev        # 개발 서버
+docker compose up -d      # PostgreSQL 17 + pgvector (127.0.0.1:5470)
+uv run fastapi dev        # 개발 서버 (http://127.0.0.1:8000, 문서는 /docs)
 uv run pytest             # 테스트
 uv run ruff check .       # 린트
-uv run ruff format .      # 포맷
+uv run ruff format .      # 포맷 (커밋 전에)
 ```
+- DB 호스트 포트는 5470이다. 5440·5441·5445·5450·5460은 다른 프로젝트가 쓴다. 바꾸면 `compose.yaml`, `app/config.py`, `tests/test_config.py`를 같이 고친다.
+- `app/__init__.py`는 지우지 않는다. 없으면 `fastapi dev`가 `app` 패키지를 못 찾는다.
