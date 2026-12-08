@@ -7,6 +7,7 @@ def test_database_url_is_built_from_postgres_settings():
         postgres_user="tester",
         postgres_password="p@ss/word",
         postgres_db="test_db",
+        openai_api_key="test-key",
     )
 
     assert settings.database_url == (

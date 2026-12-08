@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     postgres_db: str
     postgres_host: str = "localhost"
     postgres_port: int = 5470
+    openai_api_key: str
 
     @property
     def database_url(self) -> str:
