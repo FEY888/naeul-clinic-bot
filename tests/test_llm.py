@@ -2,6 +2,7 @@ from unittest.mock import patch
 
 from app.clients.llm import MODEL_NAME, ask_llm
 
+
 def test_ask_llm_returns_text():
     with patch("app.clients.llm.client") as fake_client:
         fake_client.responses.create.return_value.output_text = "가짜 답변"

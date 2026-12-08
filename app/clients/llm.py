@@ -8,8 +8,8 @@ client = OpenAI(api_key=settings.openai_api_key)
 
 
 def ask_llm(question: str) -> str:
-    reponse = client.responses.create(
+    response = client.responses.create(
         model=MODEL_NAME,
         input=question,
     )
-    return reponse.output_text
+    return response.output_text
