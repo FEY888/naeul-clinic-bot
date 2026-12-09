@@ -2,6 +2,7 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
+from app.clients.llm import LLMUnavailableError
 from app.main import app
 
 client = TestClient(app)
@@ -23,3 +24,10 @@ def test_empty_question_rejected():
 
     assert response.status_code == 422
     fake_ask_llm.assert_not_called()
+
+
+def test_ask_returns_503_llm_unavailable():
+    with patch("app.routers.ask.ask_llm", side_effect=LLMUnavailableError):
+        response = client.post("/ask", json={"question": "진료 시간이 언제예요?"})
+
+    assert response.status_code == 503

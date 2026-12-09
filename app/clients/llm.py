@@ -1,15 +1,24 @@
-from openai import OpenAI
+from openai import APIError, OpenAI
 
 from app.config import settings
 
 MODEL_NAME = "gpt-5.4-mini"
+LLM_TIMEOUT_SECONDS = 20
 
-client = OpenAI(api_key=settings.openai_api_key)
+
+class LLMUnavailableError(Exception):
+    """GPT를 호출할 수 없을 때 (시간 초과, 키 오류, 서버 장애 등)을 던진다."""
+
+
+client = OpenAI(api_key=settings.openai_api_key, timeout=LLM_TIMEOUT_SECONDS)
 
 
 def ask_llm(question: str) -> str:
-    response = client.responses.create(
-        model=MODEL_NAME,
-        input=question,
-    )
+    try:
+        response = client.responses.create(
+            model=MODEL_NAME,
+            input=question,
+        )
+    except APIError as error:
+        raise LLMUnavailableError from error
     return response.output_text
