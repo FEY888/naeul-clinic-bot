@@ -17,11 +17,12 @@ def test_ask_llm_returns_text():
     with patch("app.clients.llm.client") as fake_client:
         fake_client.responses.create.return_value.output_text = "가짜 답변"
 
-        answer = ask_llm("진료 시간이 언제예요?")
+        answer = ask_llm(instructions="규칙", prompt="진료 시간이 언제예요?")
 
     assert answer == "가짜 답변"
     fake_client.responses.create.assert_called_once_with(
         model=MODEL_NAME,
+        instructions="규칙",
         input="진료 시간이 언제예요?",
     )
 
@@ -35,7 +36,7 @@ def test_openai_error_llm_unavailable():
         fake_client.responses.create.side_effect = timeout_error
 
         with pytest.raises(LLMUnavailableError):
-            ask_llm("진료 시간이 언제예요?")
+            ask_llm(instructions="규칙", prompt="진료 시간이 언제예요?")
 
 
 def test_embed_texts_return_vectors():

@@ -1,15 +1,21 @@
 from fastapi import APIRouter, HTTPException, status
 
-from app.clients.llm import LLMUnavailableError, ask_llm
+from app.clients.llm import LLMUnavailableError, ask_llm, embed_texts
+from app.db import SessionDep
 from app.schemas import AskRequest, AskResponse
+from app.services.prompt import INSTRUCTIONS, build_prompt
+from app.services.search import find_similar_chunks
 
 router = APIRouter()
 
 
 @router.post("/ask")
-def ask_question(ask_request: AskRequest) -> AskResponse:
+def ask_question(ask_request: AskRequest, session: SessionDep) -> AskResponse:
     try:
-        answer = ask_llm(ask_request.question)
+        question_vector = embed_texts([ask_request.question])[0]
+        chunks = find_similar_chunks(session=session, question_vector=question_vector)
+        prompt = build_prompt(question=ask_request, chunks=chunks)
+        answer = ask_llm(instructions=INSTRUCTIONS, prompt=prompt)
     except LLMUnavailableError:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

@@ -14,11 +14,12 @@ class LLMUnavailableError(Exception):
 client = OpenAI(api_key=settings.openai_api_key, timeout=LLM_TIMEOUT_SECONDS)
 
 
-def ask_llm(question: str) -> str:
+def ask_llm(instructions: str, prompt: str) -> str:
     try:
         response = client.responses.create(
             model=MODEL_NAME,
-            input=question,
+            instructions=instructions,
+            input=prompt,
         )
     except APIError as error:
         raise LLMUnavailableError from error
