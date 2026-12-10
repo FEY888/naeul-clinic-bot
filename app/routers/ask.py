@@ -3,6 +3,7 @@ from fastapi import APIRouter, HTTPException, status
 from app.clients.llm import LLMUnavailableError, ask_llm, embed_texts
 from app.db import SessionDep
 from app.schemas import AskRequest, AskResponse
+from app.services.guardrail import GUARDRAIL_ANSWER, is_medical_advice_question
 from app.services.prompt import INSTRUCTIONS, build_prompt
 from app.services.search import find_similar_chunks
 
@@ -11,6 +12,8 @@ router = APIRouter()
 
 @router.post("/ask")
 def ask_question(ask_request: AskRequest, session: SessionDep) -> AskResponse:
+    if is_medical_advice_question(ask_request.question):
+        return AskResponse(answer=GUARDRAIL_ANSWER)
     try:
         question_vector = embed_texts([ask_request.question])[0]
         chunks = find_similar_chunks(session=session, question_vector=question_vector)
