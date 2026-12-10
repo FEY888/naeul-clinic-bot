@@ -4,6 +4,7 @@ from app.config import settings
 
 MODEL_NAME = "gpt-5.4-mini"
 LLM_TIMEOUT_SECONDS = 20
+EMBEDDING_MODEL_NAME = "text-embedding-3-small"
 
 
 class LLMUnavailableError(Exception):
@@ -22,3 +23,19 @@ def ask_llm(question: str) -> str:
     except APIError as error:
         raise LLMUnavailableError from error
     return response.output_text
+
+
+def embed_texts(texts: list[str]) -> list[list[float]]:
+    try:
+        response = client.embeddings.create(
+            model=EMBEDDING_MODEL_NAME,
+            input=texts,
+        )
+    except APIError as error:
+        raise LLMUnavailableError from error
+
+    vectors = []
+
+    for item in response.data:
+        vectors.append(item.embedding)
+    return vectors
