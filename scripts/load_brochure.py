@@ -16,7 +16,7 @@ def load_brochure() -> None:
 
     contents = []
     for chunk in chunks:
-        contents.append(chunk.content)
+        contents.append(f"{chunk.title}\n{chunk.content}")
 
     vectors = embed_texts(contents)
 
