@@ -26,6 +26,7 @@ def test_ask_returns_answer():
 
     sent_prompt = fake_ask_llm.call_args.kwargs["prompt"]
     assert "건물 안 1시간 무료" in sent_prompt
+    assert "question=" not in sent_prompt
     assert fake_ask_llm.call_args.kwargs["instructions"] == INSTRUCTIONS
 
 

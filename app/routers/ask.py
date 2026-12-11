@@ -17,7 +17,7 @@ def ask_question(ask_request: AskRequest, session: SessionDep) -> AskResponse:
     try:
         question_vector = embed_texts([ask_request.question])[0]
         chunks = find_similar_chunks(session=session, question_vector=question_vector)
-        prompt = build_prompt(question=ask_request, chunks=chunks)
+        prompt = build_prompt(question=ask_request.question, chunks=chunks)
         answer = ask_llm(instructions=INSTRUCTIONS, prompt=prompt)
     except LLMUnavailableError:
         raise HTTPException(
